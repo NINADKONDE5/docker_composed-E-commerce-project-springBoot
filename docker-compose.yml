@@ -1,0 +1,61 @@
+services:
+
+  e-commerce-springboot:
+    image: e-commerce-project-springboot-img:latest
+    container_name: ecommerce-springbootcontainer
+    # environment:
+    #   db.url: jdbc:mysql://mysql_container:3306/ecommjava?createDatabaseIfNotExist=true
+    #   db.username: kondeninad
+    #   db.password: konde@123
+    
+    networks:
+      - ecommerce-nw
+    
+    ports:
+      - "8080:8080"
+    
+    depends_on:
+      mysql_container:
+        condition: service_healthy
+
+    
+  mysql_container:
+
+    image: mysql:8
+    container_name: mysql_cont
+    environment:
+      MYSQL_DATABASE: ecommjava
+      MYSQL_USER: kondeninad
+      MYSQL_PASSWORD: konde@123
+      MYSQL_ROOT_PASSWORD: rootpassword
+
+    ports:
+      - "3308:3306"
+      
+    networks:
+      - ecommerce-nw
+      
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  ecommerce-nw:
+    driver: bridge
+
+volumes:
+  mysql-data:
+
+
+
+
+
+
+
+
+
